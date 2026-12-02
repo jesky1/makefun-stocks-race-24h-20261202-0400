@@ -150,6 +150,9 @@ function applyFills(batch: Batch): void {
       const i = list.findIndex((s) => s.id === p.sleeveId);
       if (i >= 0) list.splice(i, 1);
     } else if (p.kind === 'core-sell') {
+      // The sold core leaves the ledger: without this decrement a later
+      // take-profit cycle would offer more than the account actually holds.
+      coreQty[p.symbol] = coreQty[p.symbol] > qty ? coreQty[p.symbol] - qty : 0n;
       tpSoldQty[p.symbol] = qty;
       tpState[p.symbol] = 'sold';
     }
